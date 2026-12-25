@@ -54,14 +54,17 @@ void StartGame() {
     int playerTurn = 1;
     TimerCallback timerCallback = new TimerCallback(GameOver);
 
+    // Input key word
     Console.Clear();
     usedWords.Add(InputKeyWord());
     gameOn = true;
 
+    // Input words by turns
+    // Loop will stop when a timer runs out
     while (gameOn) {
-        Timer timer = new Timer(timerCallback, playerTurn, 5000, Timeout.Infinite);
-        usedWords.Add(InputWord(playerTurn, usedWords));
-        playerTurn = playerTurn == 1 ? 2 : 1;
+        Timer timer = new Timer(timerCallback, playerTurn, 5000, Timeout.Infinite); // Starting 5 sec timer
+        usedWords.Add(InputWord(playerTurn, usedWords)); // Adding inputed word to a list of alrady used words
+        playerTurn = playerTurn == 1 ? 2 : 1; // Changing player's turn
         timer.Dispose();
     }
 }
@@ -95,7 +98,7 @@ string InputKeyWord() {
             continue;
         }
 
-        // If everything good - break loop
+        // If everything good, then loop breaks
         break;
     }
 
@@ -109,6 +112,7 @@ string InputWord(int player, List<String> usedWords) {
     while (true) {
         word = Console.ReadLine();
 
+        // If the timer run out, ignore inputed word;
         if (!gameOn) {
             break;
         }
@@ -117,8 +121,10 @@ string InputWord(int player, List<String> usedWords) {
             continue;
         }
 
+        // Converting to lower case
         word = word.ToLower();
 
+        // Checking if the word was already used before
         bool isCorrect = true;
         foreach (string usedWord in usedWords) {
             if (word == usedWord) {
@@ -131,6 +137,7 @@ string InputWord(int player, List<String> usedWords) {
             continue;
         }
 
+        // Checking if the word consists only of letter from key word
         int symbolPosition;
         string keyWord = usedWords[0];
         foreach (char symbol in word) {
@@ -146,6 +153,7 @@ string InputWord(int player, List<String> usedWords) {
             continue;
         }
 
+        // If everything good, then loop breaks
         break;
     }
 
@@ -154,7 +162,7 @@ string InputWord(int player, List<String> usedWords) {
 
 void GameOver(object obj) {
     Console.WriteLine("\n" + messages[7, (int)language], obj);
-    gameOn = false;
+    gameOn = false; // ending game
 }
 
 void ChangeLanguage() {
