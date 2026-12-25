@@ -1,0 +1,14 @@
+D:\IBA\C#\Task1\Task1\bin\Release\net9.0\Task1.exe
+D:\IBA\C#\Task1\Task1\bin\Release\net9.0\Task1.deps.json
+D:\IBA\C#\Task1\Task1\bin\Release\net9.0\Task1.runtimeconfig.json
+D:\IBA\C#\Task1\Task1\bin\Release\net9.0\Task1.dll
+D:\IBA\C#\Task1\Task1\bin\Release\net9.0\Task1.pdb
+D:\IBA\C#\Task1\Task1\obj\Release\net9.0\Task1.GeneratedMSBuildEditorConfig.editorconfig
+D:\IBA\C#\Task1\Task1\obj\Release\net9.0\Task1.AssemblyInfoInputs.cache
+D:\IBA\C#\Task1\Task1\obj\Release\net9.0\Task1.AssemblyInfo.cs
+D:\IBA\C#\Task1\Task1\obj\Release\net9.0\Task1.csproj.CoreCompileInputs.cache
+D:\IBA\C#\Task1\Task1\obj\Release\net9.0\Task1.dll
+D:\IBA\C#\Task1\Task1\obj\Release\net9.0\refint\Task1.dll
+D:\IBA\C#\Task1\Task1\obj\Release\net9.0\Task1.pdb
+D:\IBA\C#\Task1\Task1\obj\Release\net9.0\Task1.genruntimeconfig.cache
+D:\IBA\C#\Task1\Task1\obj\Release\net9.0\ref\Task1.dll
