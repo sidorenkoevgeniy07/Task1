@@ -12,3 +12,4 @@ D:\IBA\C#\Task1\Task1\obj\Debug\net9.0\refint\Task1.dll
 D:\IBA\C#\Task1\Task1\obj\Debug\net9.0\Task1.pdb
 D:\IBA\C#\Task1\Task1\obj\Debug\net9.0\Task1.genruntimeconfig.cache
 D:\IBA\C#\Task1\Task1\obj\Debug\net9.0\ref\Task1.dll
+D:\IBA\C#\Task1\Task1\obj\Debug\net9.0\Task1.sourcelink.json

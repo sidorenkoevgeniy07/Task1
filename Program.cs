@@ -114,7 +114,7 @@ string InputWord(int player, List<String> usedWords) {
 
         // If the timer run out, ignore inputed word;
         if (!gameOn) {
-            break;
+            return "";
         }
 
         if (word.Length == 0) {
