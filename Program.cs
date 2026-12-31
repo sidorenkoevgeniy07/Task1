@@ -2,28 +2,17 @@
 using System.Collections;
 using System.Linq;
 using System.Threading;
+using System.Globalization;
+using Task1;
+using System.Text;
 
 bool gameOn = false;
-string[,] messages = {
-    { "Select option:\n1 - Start game\n2 - Change Language\n3 - Exit\n-> ", "Выберите пункт:\n1 - Начать игру\n2 - Изменить язык\n3 - Выйти\n-> " },
-    { "Input key word:", "Введите ключевое слово:"},
-    { "Word's length must be between 8 and 30 symbols. Try again:", "Длина слова должна быть от 8 до 30 символов. Попробуйте еще раз:" },
-    { "Word must consist of letters. Try again:", "Слово должно состоять только из букв. Попробуйте еще раз:" },
-    { "Player's {0} word:", "Слово игрока {0}:" },
-    { "This word was already used. Try again:", "Это слово уже использовалось. Попробуйте еще раз:" },
-    { "This word is invalid. Try again:", "Это слово не подходит. Попробуйте еще раз:" },
-    { "Times up.\nPlayer {0} lost.", "Время вышло.\nИгрок {0} проиграл." }
-};
-char[,] letters = {
-    { 'a', 'z' },
-    { 'а', 'ё' }
-};
-Language language = Language.ENGLISH;
+Resource.Culture = new CultureInfo("en");
 
 // Main loop
 while (true) {
     Console.Clear();
-    Console.Write(messages[0, (int)language]);
+    Console.Write(Resource.Menu);
 
     // Getting player's input
     int option;
@@ -36,7 +25,7 @@ while (true) {
     catch {
         continue;
     }
-
+    
     switch (option) {
         case 1:
             StartGame();
@@ -62,7 +51,7 @@ void StartGame() {
     // Input words by turns
     // Loop will stop when a timer runs out
     while (gameOn) {
-        Timer timer = new Timer(timerCallback, playerTurn, 5000, Timeout.Infinite); // Starting 5 sec timer
+        Timer timer = new Timer(timerCallback, playerTurn, 10000, Timeout.Infinite); // Starting 10 sec timer
         usedWords.Add(InputWord(playerTurn, usedWords)); // Adding inputed word to a list of alrady used words
         playerTurn = playerTurn == 1 ? 2 : 1; // Changing player's turn
         timer.Dispose();
@@ -70,7 +59,7 @@ void StartGame() {
 }
 
 string InputKeyWord() {
-    Console.WriteLine(messages[1, (int)language]);
+    Console.WriteLine(Resource.KeyWord);
     string keyWord;
 
     while (true) {
@@ -79,99 +68,132 @@ string InputKeyWord() {
         // Converting to lower case
         keyWord = keyWord.ToLower();
 
-        // Checking for the correct length
-        if (keyWord.Length < 8 || keyWord.Length > 30) {
-            Console.WriteLine("\n" + messages[2, (int)language]);
-            continue;
+        // Checking if key word is correct
+        if (CheckKeyWord(keyWord)) {
+            break;
         }
-
-        // Checking whether the word consist only of letters
-        bool onlyLetters = true;
-        foreach (char symbol in keyWord) {
-            if (symbol < letters[(int)language, 0] || symbol > letters[(int)language, 1]) {
-                onlyLetters = false;
-                break;
-            }
-        }
-        if (!onlyLetters) {
-            Console.WriteLine("\n" + messages[3, (int)language]);
-            continue;
-        }
-
-        // If everything good, then loop breaks
-        break;
     }
 
     return keyWord;
 }
 
+bool CheckKeyWord(string keyWord) {
+    // Checking for the correct length
+    if (keyWord.Length < 8 || keyWord.Length > 30) {
+        Console.WriteLine("\n" + Resource.KeyWordLength);
+        return false;
+    }
+
+    // Checking whether the word consist only of letters
+    foreach (char letter in keyWord) {
+        if (Resource.AllowedLetters.IndexOf(letter) == -1) {
+            Console.WriteLine("\n" + Resource.KeyWordLetters);
+            return false;
+        }
+    }
+
+    // If everything good, then return true
+    return true;
+}
+
 string InputWord(int player, List<String> usedWords) {
-    Console.WriteLine("\n" + messages[4, (int)language], player);
+    Console.WriteLine("\n" + Resource.Word, player);
     string word;
+    StringBuilder tempWord = new StringBuilder();
 
     while (true) {
-        word = Console.ReadLine();
+        word = "";
+        tempWord.Clear();
 
-        // If the timer run out, ignore inputed word;
-        if (!gameOn) {
-            return "";
+        // Reading characters one at a time
+        // Loop ends when player presses "Enter" or when timer goes off
+        while (gameOn) {
+            if (Console.KeyAvailable) {
+                ConsoleKeyInfo key = Console.ReadKey();
+
+                if (key.Key == ConsoleKey.Enter) {
+                    word = tempWord.ToString();
+                    Console.WriteLine();
+                    break;
+                }
+                if (key.Key == ConsoleKey.Backspace) {
+                    if (tempWord.Length > 0) {
+                        tempWord.Remove(tempWord.Length - 1, 1);
+                        Console.Write(" \b");
+                    }
+                }
+                else {
+                    tempWord.Append(key.KeyChar);
+                }
+            }
         }
 
-        if (word.Length == 0) {
-            continue;
+        // Happens when timer goes off
+        if (!gameOn) {
+            Thread.Sleep(3000); // Stoping main thread to give player time to see who lost 
+
+            // Clearing input buffer
+            while (Console.KeyAvailable) {
+                Console.ReadKey(true);
+            }
+            return "";
         }
 
         // Converting to lower case
         word = word.ToLower();
 
-        // Checking if the word was already used before
-        bool isCorrect = true;
-        foreach (string usedWord in usedWords) {
-            if (word == usedWord) {
-                isCorrect = false;
-                break;
-            }
+        // Checking if word is correct
+        if (CheckWord(word, usedWords)) {
+            break;
         }
-        if (!isCorrect) {
-            Console.WriteLine("\n" + messages[5, (int)language]);
-            continue;
-        }
-
-        // Checking if the word consists only of letter from key word
-        int symbolPosition;
-        string keyWord = usedWords[0];
-        foreach (char symbol in word) {
-            if ((symbolPosition = keyWord.IndexOf(symbol)) != -1) {
-                keyWord = keyWord.Substring(0, symbolPosition) + keyWord.Substring(symbolPosition + 1);
-            }
-            else {
-                isCorrect = false;
-            }
-        }
-        if (!isCorrect) {
-            Console.WriteLine("\n" + messages[6, (int)language]);
-            continue;
-        }
-
-        // If everything good, then loop breaks
-        break;
     }
 
     return word;
 }
 
+bool CheckWord(String word, List<string> usedWords) {
+    if (word.Length == 0) {
+        return false;
+    }
+
+    // Checking if the word was already used before
+    foreach (string usedWord in usedWords) {
+        if (word == usedWord) {
+            Console.WriteLine("\n" + Resource.WordUsed);
+            return false;
+        }
+    }
+
+    // Checking if the word consists only of letter from key word
+    int letterPosition;
+    string keyWord = usedWords[0];
+    foreach (char letter in word) {
+        if ((letterPosition = keyWord.IndexOf(letter)) != -1) {
+            keyWord = keyWord.Substring(0, letterPosition) + keyWord.Substring(letterPosition + 1);
+        }
+        else {
+            Console.WriteLine("\n" + Resource.WordInvalid);
+            return false;
+        }
+    }
+
+    // If everything good, then return true
+    return true;
+}
+
 void GameOver(object obj) {
-    Console.WriteLine("\n" + messages[7, (int)language], obj);
+    Console.WriteLine("\n" + Resource.TimesUp, obj);
     gameOn = false; // ending game
 }
 
 void ChangeLanguage() {
-    language = language + 1;
-    if (language == Language.LENGTH) {
-        language = Language.ENGLISH;
+    if (Resource.Culture.Name == "en") {
+        Resource.Culture = new CultureInfo("ru");
     }
+    else {
+        Resource.Culture = new CultureInfo("en"); // default language
+    }
+    
 }
-
-enum Language { ENGLISH, RUSSIAN, LENGTH }
 
 
